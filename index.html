@@ -435,10 +435,12 @@ h1{text-align:center;text-decoration:underline;font-size:22px;margin:30px 0 75px
 .d{border-bottom:2px dotted #000;min-height:32px;white-space:pre-wrap}
 .sg{display:flex;justify-content:space-between;text-align:center;margin-top:45px;gap:30px}
 .sg div{width:45%}
+#sug{margin-top:12px}#sug .chip{width:auto;margin:4px 0 0 6px;padding:8px 14px;font-size:15px;background:#fff;color:#0b7a43;border:1px solid #0b7a43}
 </style></head><body>
 <div class="f">
 <label>التاريخ<input type="date" id="date"></label>
 <label>اسم الفرع (الموجود على السيستم) *<input id="branch"></label>
+<div id="sug"></div>
 <label>الموضوع *<input id="subject"></label>
 <label><input type="checkbox" id="t1"> صيانة وإصلاح أعطال</label>
 <label><input type="checkbox" id="t2"> زيادة وتوريد أجهزة جديدة</label>
@@ -473,6 +475,13 @@ let file=null;
 function fit(){}
 function up(){file=null;for(const i of ids){let v=$(i).value;if(i=='date')v=v.split('-').reverse().join('/');document.querySelector('[data="'+i+'"]').textContent=v}
 for(const n of [1,2])$('c'+n).textContent=$('t'+n).checked?'✓':'\u00a0\u00a0';fit()}
+const S=[['البصمة','مشكلة في البصمة','البصمة لا تعمل لجميع الموظفين','تعطل تسجيل الحضور والانصراف'],
+['الإنترنت','انقطاع الإنترنت','الإنترنت لا يعمل بالفرع','توقف العمل على السيستم'],
+['السيستم','مشكلة في السيستم','السيستم لا يفتح أو يتوقف أثناء العمل','تعطل البيع وخدمة العملاء'],
+['الطابعة','عطل في الطابعة','الطابعة لا تطبع','تعذر طباعة الفواتير'],
+['الكاميرات','عطل في الكاميرات','الكاميرات لا تعمل أو لا تسجل','الحفاظ على أمن الفرع'],
+['الكمبيوتر','عطل في جهاز الكمبيوتر','الجهاز لا يعمل','تعطل العمل على الجهاز']];
+for(const [n,a,b,c] of S){const x=document.createElement('button');x.type='button';x.className='chip';x.textContent=n;x.onclick=()=>{$('subject').value=a;$('details').value=b;$('reason').value=c;$('t1').checked=true;up()};$('sug').appendChild(x)}
 document.addEventListener('input',up);document.addEventListener('change',up);onresize=fit;up();
 async function make(){
 const c=await html2canvas($('sheet'),{scale:2,windowWidth:900,onclone:x=>{x.getElementById('sheet').style.transform='none';const w=x.getElementById('wrap');w.style.overflow='visible';w.style.width='794px';w.style.height='auto'}});
