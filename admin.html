@@ -1,19 +1,46 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة تذاكر الصيانة</title>
-<style>body{font-family:Arial;background:#eef3f4;color:#111;max-width:760px;margin:auto;padding:12px}input,select,button{font:16px Arial;padding:9px;border-radius:8px;border:1px solid #aaa;margin:3px}article{background:#fff;border-radius:12px;padding:12px;margin:10px 0;white-space:pre-line}</style></head><body>
-<h2>لوحة تذاكر الصيانة</h2>
-<div><input id="pw" type="password" placeholder="الباسورد"><button id="go">دخول / تحديث</button></div>
-<input id="q" placeholder="بحث بالفرع أو العطل"><select id="f"><option value="">كل الحالات</option><option>جديدة</option><option>جاري العمل</option><option>تمت</option></select>
-<p id="sum"></p><div id="list"></div>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f3f5f9;color:#172033;font:15px/1.7 Cairo,Tahoma,sans-serif}
+header{background:linear-gradient(135deg,#0f3d56,#127a74);color:#fff;padding:22px 16px 60px}
+.w{max-width:1100px;margin:auto;padding:0 16px}header h1{margin:0;font-size:24px}
+input,select,button{font:inherit;padding:10px 14px;border:1px solid #d5dbe5;border-radius:10px;background:#fff;color:inherit}
+button{background:#127a74;color:#fff;border:0;font-weight:700;cursor:pointer}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 18px #10203014}
+#login{max-width:360px;margin:-35px auto 0;text-align:center}#login>*{width:100%;margin-top:10px}
+#app{margin-top:-40px;padding-bottom:30px}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.st{cursor:pointer;border-top:4px solid var(--c);text-align:right;color:#172033}.st b{display:block;font-size:30px;color:var(--c)}.st.on{outline:2px solid var(--c)}
+#bar{display:flex;gap:8px;margin:16px 0}#q{flex:1;min-width:0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.t{border-right:6px solid var(--c);overflow-wrap:anywhere}.t h3{margin:0;font-size:18px}
+.m{color:#657087;font-size:13px}.tag{display:inline-block;background:#eef1f7;border-radius:20px;padding:2px 10px;margin:6px 0 0 4px;font-size:13px}
+.t p{margin:8px 0}.t select{width:100%;font-weight:700;color:var(--c);border-color:var(--c)}
+</style></head><body>
+<header><div class="w"><h1>لوحة تذاكر الصيانة</h1><div>قسم تكنولوجيا المعلومات</div></div></header>
+<form id="login" class="card"><b>دخول الإدارة</b><input id="pw" type="password" placeholder="الباسورد" required><button>دخول</button></form>
+<p id="msg" style="text-align:center"></p>
+<div id="app" class="w" hidden><div id="stats"></div>
+<div id="bar"><input id="q" placeholder="ابحث بالفرع أو العطل أو الاسم"><button id="re">تحديث</button></div>
+<div id="list"></div></div>
 <script>
-const API='https://script.google.com/macros/s/AKfycbzwObENn2s4xMu8ZYgTeFo71G0UPysPSi9vcN8UYWJPJ8sqr-pTVx_qEps_7BAxNIaOMA/exec',$=i=>document.getElementById(i),ST=['جديدة','جاري العمل','تمت'];let rows=[];
+const API='https://script.google.com/macros/s/AKfycbzwObENn2s4xMu8ZYgTeFo71G0UPysPSi9vcN8UYWJPJ8sqr-pTVx_qEps_7BAxNIaOMA/exec';
+const $=i=>document.getElementById(i),ST=['جديدة','جاري العمل','تمت'],C={'':'#0f3d56','جديدة':'#d9480f','جاري العمل':'#b7791f','تمت':'#2b8a3e'};
+let rows=[],filter='';
+const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text||'';return e};
 const call=b=>fetch(API,{method:'POST',body:JSON.stringify({...b,password:$('pw').value})}).then(r=>r.json());
-async function load(){$('sum').textContent='جاري التحميل...';try{const r=await call({action:'list'});if(!r.ok){$('sum').textContent='الباسورد غلط';return}rows=r.rows.reverse();show()}catch(e){$('sum').textContent='تعذر الاتصال، راجع رابط السكريبت والنت'}}
-function show(){$('sum').textContent='الإجمالي: '+rows.length+ST.map(s=>' | '+s+': '+rows.filter(r=>r[8]==s).length).join('');
+async function load(){$('msg').textContent='جاري التحميل...';try{const r=await call({action:'list'});if(!r.ok){$('msg').textContent='الباسورد غلط';return}
+rows=r.rows.reverse();$('msg').textContent='';$('login').hidden=true;$('app').hidden=false;show()}catch(e){$('msg').textContent='تعذر الاتصال، جرب تاني'}}
+function show(){$('stats').textContent='';for(const s of ['',...ST]){const b=el('button','card st'+(filter==s?' on':''),s||'كل التذاكر');b.style.background='#fff';b.style.setProperty('--c',C[s]);
+b.appendChild(el('b','',rows.filter(r=>!s||r[8]==s).length));b.onclick=()=>{filter=s;show()};$('stats').appendChild(b)}
 $('list').textContent='';for(const r of rows){const[id,date,branch,subject,type,details,reason,name,status]=r;
-if(($('f').value&&status!=$('f').value)||!(branch+' '+subject+' '+details).includes($('q').value))continue;
-const a=document.createElement('article');a.textContent=branch+' — '+subject+'\n'+date+' | '+type+' | '+name+'\nالبيان: '+details+'\nالأسباب: '+reason+'\n';
-const s=document.createElement('select');for(const o of ST)s.add(new Option(o,o,false,o==status));
-s.onchange=async()=>{try{const x=await call({action:'status',id,status:s.value});if(!x.ok)throw 0;r[8]=s.value;show()}catch(e){alert('الحالة متحفظتش');s.value=r[8]}};
-a.appendChild(s);$('list').appendChild(a)}}
-$('go').onclick=load;$('q').oninput=show;$('f').onchange=show;
+if((filter&&status!=filter)||!(branch+' '+subject+' '+details+' '+name).includes($('q').value.trim()))continue;
+const a=el('article','card t');a.style.setProperty('--c',C[status]||C['']);
+a.append(el('h3','',branch),el('div','m',date.split('-').reverse().join('/')+' • '+name),el('span','tag',subject),el('span','tag',type),el('p','','البيان: '+details),el('p','m','الأسباب: '+(reason||'—')));
+const s=el('select','');for(const o of ST)s.add(new Option(o,o,false,o==status));
+s.onchange=async()=>{s.disabled=true;try{const x=await call({action:'status',id,status:s.value});if(!x.ok)throw 0;r[8]=s.value}catch(e){alert('الحالة متحفظتش')}show()};
+a.appendChild(s);$('list').appendChild(a)}
+if(!$('list').children.length)$('list').appendChild(el('div','card',rows.length?'مفيش تذاكر مطابقة':'لسه مفيش تذاكر. ابعت تذكرة تجريبية من صفحة الفرع ودوس تحديث.'))}
+$('login').onsubmit=e=>{e.preventDefault();load()};$('re').onclick=load;$('q').oninput=show;
 </script></body></html>
