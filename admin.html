@@ -1,0 +1,19 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة تذاكر الصيانة</title>
+<style>body{font-family:Arial;background:#eef3f4;color:#111;max-width:760px;margin:auto;padding:12px}input,select,button{font:16px Arial;padding:9px;border-radius:8px;border:1px solid #aaa;margin:3px}article{background:#fff;border-radius:12px;padding:12px;margin:10px 0;white-space:pre-line}</style></head><body>
+<h2>لوحة تذاكر الصيانة</h2>
+<div><input id="pw" type="password" placeholder="الباسورد"><button id="go">دخول / تحديث</button></div>
+<input id="q" placeholder="بحث بالفرع أو العطل"><select id="f"><option value="">كل الحالات</option><option>جديدة</option><option>جاري العمل</option><option>تمت</option></select>
+<p id="sum"></p><div id="list"></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzwObENn2s4xMu8ZYgTeFo71G0UPysPSi9vcN8UYWJPJ8sqr-pTVx_qEps_7BAxNIaOMA/exec',$=i=>document.getElementById(i),ST=['جديدة','جاري العمل','تمت'];let rows=[];
+const call=b=>fetch(API,{method:'POST',body:JSON.stringify({...b,password:$('pw').value})}).then(r=>r.json());
+async function load(){$('sum').textContent='جاري التحميل...';try{const r=await call({action:'list'});if(!r.ok){$('sum').textContent='الباسورد غلط';return}rows=r.rows.reverse();show()}catch(e){$('sum').textContent='تعذر الاتصال، راجع رابط السكريبت والنت'}}
+function show(){$('sum').textContent='الإجمالي: '+rows.length+ST.map(s=>' | '+s+': '+rows.filter(r=>r[8]==s).length).join('');
+$('list').textContent='';for(const r of rows){const[id,date,branch,subject,type,details,reason,name,status]=r;
+if(($('f').value&&status!=$('f').value)||!(branch+' '+subject+' '+details).includes($('q').value))continue;
+const a=document.createElement('article');a.textContent=branch+' — '+subject+'\n'+date+' | '+type+' | '+name+'\nالبيان: '+details+'\nالأسباب: '+reason+'\n';
+const s=document.createElement('select');for(const o of ST)s.add(new Option(o,o,false,o==status));
+s.onchange=async()=>{try{const x=await call({action:'status',id,status:s.value});if(!x.ok)throw 0;r[8]=s.value;show()}catch(e){alert('الحالة متحفظتش');s.value=r[8]}};
+a.appendChild(s);$('list').appendChild(a)}}
+$('go').onclick=load;$('q').oninput=show;$('f').onchange=show;
+</script></body></html>
