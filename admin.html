@@ -42,5 +42,11 @@ const s=el('select','');for(const o of ST)s.add(new Option(o,o,false,o==status))
 s.onchange=async()=>{s.disabled=true;try{const x=await call({action:'status',id,status:s.value});if(!x.ok)throw 0;r[8]=s.value}catch(e){alert('الحالة متحفظتش')}show()};
 a.appendChild(s);$('list').appendChild(a)}
 if(!$('list').children.length)$('list').appendChild(el('div','card',rows.length?'مفيش تذاكر مطابقة':'لسه مفيش تذاكر. ابعت تذكرة تجريبية من صفحة الفرع ودوس تحديث.'))}
-$('login').onsubmit=e=>{e.preventDefault();load()};$('re').onclick=load;$('q').oninput=show;
+let ac;
+function beep(){if(!ac)return;const o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start();o.stop(ac.currentTime+.4)}
+setInterval(async()=>{if($('app').hidden||document.activeElement.tagName=='SELECT')return;try{const r=await call({action:'list'});if(!r.ok)return;
+const old=new Set(rows.map(x=>x[0])),fresh=r.rows.filter(x=>!old.has(x[0])).length;rows=r.rows.reverse();show();
+if(fresh){beep();document.title='('+fresh+') تذكرة جديدة'}}catch(e){}},30000);
+onfocus=()=>document.title='لوحة تذاكر الصيانة';
+$('login').onsubmit=e=>{e.preventDefault();ac=ac||new AudioContext();load()};$('re').onclick=load;$('q').oninput=show;
 </script></body></html>
